@@ -19,15 +19,12 @@ class NotebookFactory:
             path_notebook,
             notebook_type="Evernote",
             cols_add=[],  # ["TAG"] # TODO
-            timezone_default="Europe/Berlin",
+            timezone_default="Europe/Berlin"
     ):
 
         # Create table from standard columns
         cols = list(table_definitions[TableType.NOTE]["Columns"].keys())
         table = {name: [] for name in cols + cols_add}
-        table_test = pd.DataFrame(
-            columns=cols
-        )
 
         if notebook_type == "Evernote":
             tree = ET.parse(path_notebook)
@@ -35,8 +32,6 @@ class NotebookFactory:
             for note in root:  # note is one diary unit.
                 # Notebook name is file name
                 table["NOTEBOOK"].append(path_notebook.stem)
-                # table["FILE_FORMAT"].append("html")
-                # table["PATH"].append(path_notebook.parent)
                 tag = None
 
                 for child in note:
@@ -64,21 +59,6 @@ class NotebookFactory:
                 if "TAG" in cols_add:
                     table["TAG"].append(tag)
 
-                # html files get counter when occurring multiple times.
-                # TODO max 45 for additional counting? Better scan folder?
-                # name = table["TITLE"][-1]
-                # count = 1
-                # while (name + '.html') in table["FILE_NAME"]:
-                #     count += 1
-                #     name = table["TITLE"][-1] + ' [' + str(count) + ']'
-                # table["FILE_NAME"].append(name + '.html')
-                #
-                # #  Attached documents
-                # if os.path.isdir(Path(table["PATH"][-1], name + " files")):
-                #     table["ATTACHMENT"].append(Path(table["PATH"][-1], name + " files"))
-                # else:
-                #     table["ATTACHMENT"].append(None)
-
                 table["FILE_NAME"].append(None)
                 table["FILE_FORMAT"].append(None)
                 table["PATH"].append(None)
@@ -90,7 +70,6 @@ class NotebookFactory:
         )
 
         note_table.replace_nan()
-        # note_table.format_path(["PATH", "ATTACHMENT"])
 
         return note_table
 

@@ -27,7 +27,7 @@ class ViewFactory:
     @staticmethod
     def view(datatable, load_media=True):
         # Adding FILE information if not present  # TODO Figure out table content
-        if datatable.table_type.name in ["MESSAGE", "ALBUM", "DOCUMENT_COLLECTION"]:
+        if datatable.table_type.name in ["MESSAGE", "ALBUM", "DOCUMENT_COLLECTION", "BIOGRAPHY_SECTION"]:
             datatable.table["FILE_NAME"] = None
             datatable.table["PATH"] = None
             datatable.table["FILE_FORMAT"] = None
@@ -132,6 +132,12 @@ class ViewFactory:
         elif datatable.table_type.name == "FILM_CONTENT":
             pass
             # TODO Anything here?
+        elif datatable.table_type.name == "BIOGRAPHY_SECTION":
+            boxes["ID"] = dct["ID_BIOGRAPHY_SECTION"]
+            boxes['DATE_TIME'] = dct['DATE_FROM']
+            boxes['TEXT'] = dct['TITLE']
+            boxes['TEXT_ADDITIONAL'] = {}
+            boxes['TEXT_ADDITIONAL'][0] = dct["CHAPTER"]
         return boxes
 
     @staticmethod

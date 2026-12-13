@@ -7,13 +7,16 @@ from pathlib import Path
 import base64
 from io import BytesIO
 
-from DataOperations.Files import get_files_info, read_table_from_csv
+from Initialize.Formats import date_format_German
+from DataOperations.Files import get_files_info
+from DataOperations.Helper import get_pretable, merge_pretable
 from DataOperations.Azure import AzureFactory
-from DataStructures.TableTypes import TableType, table_definitions, table_columns_names_types
+from DataStructures.TableTypes import table_definitions, table_columns_names_types
 from DataStructures.Data import DataTable
 
 register_heif_opener()
 
+# TODO Into Formats?
 allow_formats_image_JPEG = ["JPG", "JPEG", "PNG"]
 allow_formats_image_HEVC = ["HEIC"]
 allow_formats_image_WEBP = ["WEBP"]  # WhatsAp
@@ -39,9 +42,6 @@ rotation_mapping = {
     8: 90
 }
 
-# TODO Into some central module
-date_format_German = '%d.%m.%Y %H:%M:%S'
-
 # Reading photo (eg, jpg) collections from folders which constitute a photo album, photo book, ..
 class PhotoFactory:
 
@@ -62,49 +62,27 @@ class PhotoFactory:
         # - Additional columns
         # - Replacement columns
         # - Replacement rows
-        # TODO: Test
-        # pretable, pretable_file_name, cols_add, pretable_datetime = get_pretable(pretable_file, cols)
-        if pretable_file:
-            pretable = read_table_from_csv(
-                pretable_file
-            )
-            PhotoFactory.parse_datetime(pretable)
-            if "DATE_TIME" in pretable.columns:
-                # Take datetime info from pretable (i.e. for photos without exif data)
-                pretable_datetime = pretable.loc[
-                    pretable["DATE_TIME"].notna(),
-                    ["FILE_NAME", "DATE_TIME"]
-                ]
-            else:
-                pretable_datetime = None
-            cols_add = list(set(pretable.columns) - set(cols))
-            pretable_file_name = pretable_file.name
-        else:
-            cols_add = []
-            pretable_file_name = None
-            pretable_datetime = None
+        pretable, pretable_file_name, cols_add, pretable_datetime = get_pretable(pretable_file, cols)
 
         table = pd.DataFrame(
             columns=cols
         )
 
         for i in range(len(path_photo)):
-            table_part = pd.DataFrame(
-                columns=cols + cols_add
-            )
-
-            table_files = get_files_info(
-                path_photo[i],
-                [],
-                allow_formats_image + allow_formats_video,
-                [pretable_file_name],
-            )
-            table_files.drop(columns=set(table_files.columns) - set(cols), inplace=True)
-            table_part = pd.concat([table_part, table_files], axis=0, ignore_index=True)
-
-            table_part["CHAPTER"] = chapters[i]
-
-            table = pd.concat([table, table_part], axis=0, ignore_index=True)
+            for pp in path_photo[i]:
+                table_part = pd.DataFrame(
+                    columns=cols + cols_add
+                )
+                table_files = get_files_info(
+                    pp,
+                    [],
+                    allow_formats_image + allow_formats_video,
+                    [pretable_file_name],
+                )
+                table_files.drop(columns=set(table_files.columns) - set(cols), inplace=True)
+                table_part = pd.concat([table_part, table_files], axis=0, ignore_index=True)
+                table_part["CHAPTER"] = chapters[i]
+                table = pd.concat([table, table_part], axis=0, ignore_index=True)
 
         # Get meta data (exif) for time of recording
         if "DATE_TIME" in table.columns:
@@ -112,22 +90,7 @@ class PhotoFactory:
 
         table["PHOTO_ALBUM"] = album_name
 
-        # TODO Test
-        # merge_pretable(pretable, table)
-        table.set_index("FILE_NAME", inplace=True)
-        if pretable_file:
-            pretable.set_index("FILE_NAME", inplace=True)
-            # Drop entries from pretable with no entry in table
-            pretable = pretable[pretable.index.isin(table.index)]
-            # Pretable columns to drop
-            cols_drop = ["PATH", "DATE_TIME"]
-            for c in list(set(cols_drop) & set(pretable.columns)):
-                pretable.drop(columns=c, inplace=True)
-            table.loc[
-                pretable.index,
-                pretable.columns
-            ] = pretable
-        table.reset_index(inplace=True)
+        merge_pretable(pretable, table)
 
         # Automated page numbering
         if album_type.name == "PHOTO_PAGE":

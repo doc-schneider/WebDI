@@ -5,6 +5,7 @@ from flask import session
 
 from Views.View_Factory import ViewFactory
 from Views.Timeline import TimelineViewer
+from Views.Biography import BiographyViewer
 from DataStructures.TableTypes import TableType
 from Initialize.Formats import button_style
 import config
@@ -48,10 +49,16 @@ layout = html.Div([
 )
 def click_timeline(be, bl, bi, bo, n_rows):
     session['timeline_view']["n_rows"] = n_rows
+
     TimelineView = init_Timeline(
         session['timeline_content'],
         session["timeline_view"],
     )
+    # if TimelineView.table_type.name == "BIOGRAPHY_SECTION":
+    #     BiographyView = BiographyViewer(
+    #         TimelineView
+    #     )
+
     if ctx.triggered_id == "earlier":
         TimelineView.earlier()
     elif ctx.triggered_id == "later":
@@ -113,36 +120,9 @@ def update_timeline(TimelineView):
                     }
                 ) for i in range(n_cols)
             ], style={'display': 'flex', 'flexDirection': 'row'})
-        ] + [html.Div([
-            html.Div([
-                html.Div(
-                    ViewFactory.media_type_box(
-                        boxes_dct["FILE_FORMAT"][i],
-                        boxes_dct["IMAGE"][i]
-                    ) +
-                    [
-                        html.Div(boxes_dct["TEXT"][i]),
-                        html.Div("Datum: " + boxes_dct["DATE_TIME"][i].strftime('%Y-%m-%d %X'))
-                    ] + ViewFactory.additional_items(boxes_dct, i, 'TEXT_ADDITIONAL'),
-                    style={'flex': 1, 'padding': '5px',
-                           'borderLeft': '1px solid black',
-                           'borderRight': '1px solid black',
-                           'borderTop': '1px solid black',
-                           'borderBottom': '1px solid black',
-                           "background-color": "gainsboro"
-                           },
-                    id={"type": "box-timeline", "index": i}
-                ) if boxes_dct["ID"][i] else html.Div(
-                    [],
-                    style={'flex': 1, 'padding': '5px',
-                           'borderLeft': '1px solid black',
-                           'borderRight': '1px solid black',
-                           'borderTop': '1px solid black',
-                           'borderBottom': '1px solid black',
-                           }
-                ) for i in range(r * n_cols, (r + 1) * n_cols)
-            ], style={'display': 'flex', 'flexDirection': 'row', "gap": "5px"}) for r in range(n_rows)
-        ], style={"display": "flex", "flex-direction": "column", "gap": "5px"})]
+        ] + layout_boxes(
+            boxes_dct, n_cols, n_rows
+        )
     else:
         return layout_time_grid(boxes_dct, n_cols)
 
@@ -161,6 +141,44 @@ def layout_time_grid(boxes_dct, n_cols):
                        }
             ) for i in range(n_cols)
         ], style={'display': 'flex', 'flexDirection': 'row'})
+    ]
+
+def layout_boxes(boxes_dct, n_cols, n_rows):
+    return[
+        html.Div([
+            html.Div([
+                html.Div(
+                    ViewFactory.media_type_box(
+                        boxes_dct["FILE_FORMAT"][i],
+                        boxes_dct["IMAGE"][i]
+                    ) + [
+                        html.Div(boxes_dct["TEXT"][i]),
+                        html.Div("Datum: " + boxes_dct["DATE_TIME"][i].strftime('%Y-%m-%d %X'))
+                    ] + ViewFactory.additional_items(
+                        boxes_dct, i, 'TEXT_ADDITIONAL'
+                    ),
+                    style={'flex': 1, 'padding': '5px',
+                           'borderLeft': '1px solid black',
+                           'borderRight': '1px solid black',
+                           'borderTop': '1px solid black',
+                           'borderBottom': '1px solid black',
+                           "background-color": "gainsboro"
+                           },
+                    id={"type": "box-timeline", "index": i}
+                ) if boxes_dct["ID"][i] else html.Div(
+                    [],
+                    style={'flex': 1, 'padding': '5px',
+                           'borderLeft': '1px solid black',
+                           'borderRight': '1px solid black',
+                           'borderTop': '1px solid black',
+                           'borderBottom': '1px solid black',
+                           }
+                ) for i in range(r * n_cols, (r + 1) * n_cols)
+            ],
+                style={'display': 'flex', 'flexDirection': 'row', "gap": "5px"}
+            ) for r in range(n_rows)
+        ], style={"display": "flex", "flex-direction": "column", "gap": "5px"}
+        )
     ]
 
 def init_Timeline(timeline_content, timeline_view):

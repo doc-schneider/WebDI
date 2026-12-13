@@ -39,9 +39,13 @@ def click_box(n_clicks_list_home, n_clicks_list_album, n_clicks_list_timeline, n
     elif any(c is not None for c in n_clicks_list_album):
         ix = ctx.triggered_id["index"]
         AlbumView = init_Album(session['ALBUM'], session["album_content"], session["album_view"])
-        session["content_content"] = session["album_content"]
         primary_key = table_definitions[TableType[session["album_content"]]]["PrimaryKey"]
-        session['content_view'][primary_key] = AlbumView.datatable_show.table.loc[ix, primary_key]
+        ID = AlbumView.datatable_show.table.loc[ix, primary_key]
+        session["content_content"] = session["album_content"]
+        IX_show = AlbumView.datatable.table.index[
+            AlbumView.datatable.table[primary_key] == ID
+        ][0]
+        session['content_view']["IX_show"] = IX_show
         return "/content"
     elif any(c is not None for c in n_clicks_list_timeline):
         ix = ctx.triggered_id["index"]
@@ -82,7 +86,7 @@ def click_box(n_clicks_list_home, n_clicks_list_album, n_clicks_list_timeline, n
         elif TableView.datatable.table_type.name == TableType.DOCUMENT.name:
             session["content_content"] = TableType.DOCUMENT.name
             session['content_view']["CHAPTER"] = TableView.datatable.table["CHAPTER"].unique()[ix]
-            session['content_view']["IX_DOCUMENT"] = 0
+            session['content_view']["IX_show"] = 0
             return "/content"
 
 

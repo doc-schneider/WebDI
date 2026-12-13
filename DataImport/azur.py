@@ -1,4 +1,5 @@
 import pandas as pd
+from pathlib import Path
 from dotenv import load_dotenv
 
 from Initialize.Initialize import initialize_MySQL
@@ -15,7 +16,7 @@ initialize_MySQL()
 
 # Upload photo album
 #
-ID_ALBUM = 222
+ID_ALBUM = 311
 #
 # Get meta table from Database
 # config.environment_storage = "LOCAL"
@@ -54,7 +55,14 @@ photo_table_azure = DataTable.fetch_table(
     "photos.csv"
 )
 # Upload files to blob
-PATH_AZURE_BLOB = AzureFactory.upload_from_table_to_blob("photo", "Y:/", photo_table_mysql)
+# PATH_AZURE_BLOB = AzureFactory.upload_from_table_to_blob("photo", "Y:/", photo_table_mysql)
+# Only need BLOB
+PATH_AZURE_BLOB = list()
+for i in range(len(photo_table_mysql.table)):
+    file_name = photo_table_mysql.table.loc[i, 'FILE_NAME']
+    path_name = AzureFactory.convert_path_to_blob(photo_table_mysql.table['PATH'].iloc[i])
+    blob_name = path_name.replace("Y:/", '') + "/" + file_name
+    PATH_AZURE_BLOB.append(blob_name)
 # Add Blob information
 photo_table_mysql.table["AZURE_BLOB"] = PATH_AZURE_BLOB
 # Append

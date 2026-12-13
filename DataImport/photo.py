@@ -1,4 +1,3 @@
-from sqlalchemy import create_engine, MetaData
 from pathlib import Path
 import pandas as pd
 from dotenv import load_dotenv
@@ -33,19 +32,19 @@ if flag_add_photos:
 owner = "Stefan|Konstanze"  # "Stefan"  "Stefan|Konstanze"
 
 # Raw photo table
-album_name = "Zurheide"
+album_name = "Wochenende"
 chapters = [
-    "Nach langer Pause wieder mal"
+    "Weihnachtsschmuck & Scrabble",
 ]
 chapters_path = [
-    Path("Y:/2026/2026_09_5_Zurheide"),
+    (Path("Y:/2026/2026_12_05_Wochenende"),),
 ]
 photo_table = PhotoFactory().table_from_folder(
     TableType.PHOTO,
     chapters_path,
     album_name,
     chapters,
-    pretable_file=Path("Y:/2026/2026_09_5_Zurheide/PreDokumentliste.csv")
+    pretable_file=Path("Y:/2026/2026_12_05_Wochenende/PreDokumentliste.csv")
 )
 # Path("Y:/2016/2016_11_Australien/Australien_Auswahl/PreDokumentliste.csv")
 # exif_key_time="DateTimeOriginal",
@@ -134,6 +133,8 @@ if flag_add_to_azure:
         TableType.ALBUM
     )
     AzureFactory.write_table_to_blob("tables", "albums.csv", album_table_azure_update)
+
+    # TODO Timeouts
     # Get file table and upload
     #
     config.environment_storage = "LOCAL"

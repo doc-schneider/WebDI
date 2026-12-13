@@ -1,28 +1,33 @@
 from pathlib import Path
-import pandas as pd
 
 from DataStructures.TableTypes import TableType, table_definitions
 from DataStructures.Data import DataTable
 from Views.View_Factory import ViewFactory
 from DataOperations.Notebook import NotebookFactory
-import config
+import config  # TODO Not in this this module
 
 date_format_German = '%d.%m.%Y %H:%M:%S'
 time_format_German = "%H:%M:%S"
 
 class ContentViewer():
-    def __init__(self, datatable, content_view, datatable_additional=None):
+    def __init__(self, datatable, content_session, datatable_additional=None):
         self.datatable = datatable
         self.table_type = datatable.table_type
         self.primary_key = table_definitions[self.table_type]["PrimaryKey"]
         self.datatable_show = None
+        # TODO Unify
         if self.table_type.name == "DOCUMENT":
-            self.chapter = content_view["CHAPTER"]
+            self.chapter = content_session['content_view']["CHAPTER"]
             self.datatable_pre = self.datatable.filter({"CHAPTER": self.chapter})
             self.n_items = self.datatable_pre.table.shape[0]
-            self.ix_show = content_view["IX_DOCUMENT"]
+            self.ix_show = content_session['content_view']["IX_show"]
+        elif self.table_type.name == "PHOTO":
+            self.ID = content_session['content_view'][self.primary_key]
+            self.datatable_pre = ViewFactory.filter_table(datatable, content_session)
+            self.n_items = self.datatable_pre.table.shape[0]
+            self.ix_show = content_session['content_view']["IX_show"]
         else:
-            self.ID = content_view[self.primary_key]
+            self.ID = content_session['content_view'][self.primary_key]
             self.n_items = 1
             self.ix_show = 0
         self.datatable_additional = datatable_additional
@@ -30,7 +35,8 @@ class ContentViewer():
         self.update()
 
     def update(self):
-        if self.table_type.name == "DOCUMENT":
+        # TODO Unify
+        if self.table_type.name in ["DOCUMENT", "PHOTO"]:
             self.datatable_show = DataTable(
                 self.datatable_pre.table.loc[[self.ix_show], :].reset_index(drop=True),
                 self.table_type

@@ -5,54 +5,9 @@ from flask import session
 from DataStructures.TableTypes import TableType
 from Views.Content import ContentViewer
 from Views.View_Factory import ViewFactory
-from Initialize.Initialize import init_session
 from Initialize.Formats import button_style
 import config
 
-
-def init_Content():
-    # TODO How to deal with the initial session error?
-
-    table_type = TableType[session["content_content"]]
-    data_table = config.table[table_type]["data_table"]
-
-    if table_type.name == "FILM":  # TODO This kind of logic should be defined as an external logical structure
-        data_table_additional = ViewFactory.filter_table(
-            config.table[TableType.FILM_CONTENT]["data_table"],
-            session
-        )
-    else:
-        data_table_additional = None
-
-    print(session['content_view'])
-    ContentView = ContentViewer(
-        data_table,
-        session['content_view'],
-        data_table_additional
-    )
-    boxes_dct, additional_table = ContentView.view()
-
-    if table_type.name == "FILM":
-        return basic_box(boxes_dct) + [html.Br()] + [
-            html.Table([
-                html.Thead(
-                    html.Tr([html.Th(col) for col in additional_table.columns])
-                ),
-                html.Tbody([
-                    html.Tr([
-                        html.Td(additional_table.iloc[i][col]) for col in additional_table.columns
-                    ])
-                    for i in range(len(additional_table))
-                ])
-            ],
-                style={
-                    "borderCollapse": "collapse",
-                    "width": "100%"
-                }
-            )
-        ]
-    else:
-        return basic_box(boxes_dct)
 
 dash.register_page(__name__)
 
@@ -78,7 +33,6 @@ def layout():
             html.Br(),
             html.Div(id="content")
         ])
-# html.Div(init_Content())
 
 def basic_box(boxes_dct):
     return [
@@ -121,7 +75,7 @@ def select_content(b1, b2):
 
     ContentView = ContentViewer(
         data_table,
-        session['content_view'],
+        session,
         data_table_additional
     )
 
@@ -131,7 +85,7 @@ def select_content(b1, b2):
         ContentView.earlier()
     else:
         pass  # None. Initial or refresh
-    session["content_view"]["IX_DOCUMENT"] = ContentView.ix_show
+    session["content_view"]["IX_show"] = ContentView.ix_show
 
     boxes_dct, additional_table = ContentView.view()
 

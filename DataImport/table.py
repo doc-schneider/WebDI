@@ -6,8 +6,10 @@ from DataStructures.Data import DataTable
 from DataOperations.MySQL import create_table, create_table_mysql, table_insert, add_columns, add_foreign_key, update_column, delete_record
 import config
 
+
 config.environment_storage = "LOCAL"
 initialize_MySQL()
+
 
 # Remove photo records wiht wrong ID_ALBUM
 #
@@ -54,11 +56,11 @@ create_table_mysql(
 
 # Create Join Table
 #
-table_name = "biography_sections_jointable_documents"
+table_name = "biography_sections_jointable_albums"
 primary_key = "ID_BIOGRAPHY_SECTION_JOINTABLE"
 foreign_tables_keys = {
     "biography_sections": table_definitions[TableType.BIOGRAPHY_SECTION]["PrimaryKey"],
-    "documents": table_definitions[TableType.DOCUMENT]["PrimaryKey"]
+    "albums": table_definitions[TableType.ALBUM]["PrimaryKey"]
 }
 query = f'CREATE TABLE {table_name} ('
 query = query + primary_key + " int AUTO_INCREMENT PRIMARY KEY"
@@ -76,6 +78,7 @@ foreign_column = table_definitions[TableType.EVENT]["PrimaryKey"]
 add_foreign_key(conn, mycursor, "photos", foreign_column, foreign_table)
 
 # Add column
+#
 table_name = "documents"
 add_columns(
     config.mysql["connector"], config.mysql["cursor"],
@@ -85,6 +88,7 @@ add_columns(
 )
 
 # Delete column
+#
 table_name = "albums"
 column_name = "TAG"
 query = f'ALTER TABLE {table_name} DROP COLUMN {column_name};'
@@ -92,6 +96,7 @@ mycursor.execute(query)
 conn.commit()
 
 # Set column values
+#
 table_name = "albums"
 column_set = "CONTENT_TYPE"
 # update_column()
@@ -99,6 +104,15 @@ query = f"UPDATE {table_name} SET {column_set} =  %s"
 # column_if = "ID_EVENT"
 # query = f"UPDATE {table_name} SET {column_set} =  CASE WHEN {column_if} = 24 THEN 5 END;"
 config.mysql["cursor"].execute(query, ("PHOTO", ))
+config.mysql["connector"].commit()
+#
+query = """
+UPDATE photos
+SET DATE_TIME = DATE_ADD(DATE_TIME, INTERVAL 1 HOUR)
+WHERE PATH LIKE '%Kamera_JPG%'
+  AND ID_ALBUM = 310
+"""
+config.mysql["cursor"].execute(query)
 config.mysql["connector"].commit()
 
 # Fetch table subset (where)

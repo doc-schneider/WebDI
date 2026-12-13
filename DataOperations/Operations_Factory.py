@@ -6,6 +6,8 @@ from DataOperations.Azure import AzureFactory
 import config
 
 
+# TODO Unite with Helper
+
 def fetch_table(table_name):
     if config.environment_storage == "LOCAL":
         table = table_fetch(config.mysql["metadata"], config.mysql["conn"], table_name)

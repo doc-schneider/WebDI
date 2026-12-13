@@ -25,6 +25,7 @@ class TableType(Enum):
     PERSON = 110
     BIOGRAPHY_SECTION = 120
     BIOGRAPHY = 130
+    JOINTABLE = 1000
 
 # All column names and their types
 # TODO ALBUM instead of PHOTO_ALBUM

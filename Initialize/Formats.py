@@ -1,4 +1,8 @@
 
+# Date formats
+date_format_German = '%d.%m.%Y %H:%M:%S'
+
+
 # Graphics styles
 button_style = {"padding": "9px 18px", "fontSize": "12px", "fontWeight": "bold"}
 

@@ -20,6 +20,7 @@ def parse_datetime(df):
     for c in cols:
         df[c] = pd.to_datetime(df[c], format=date_format_German)
 
+# TODO [x for x in parse_liststring() if pd.notna(x)]
 def parse_liststring(lststr):
     if isinstance(lststr, str):
         lst = [int(x) for x in lststr.split(liststring_separator) if x]
@@ -34,6 +35,11 @@ def get_pretable(pretable_file, cols):
         pretable = read_table_from_csv(
             pretable_file
         )
+        # PATH is relative to root path of pretable
+        # TODO Unify for older pretable formats?
+        if "PATH" in pretable.columns:
+            path_pretable = pretable_file.parent
+            pretable["PATH"] = pretable["PATH"].apply(lambda p: path_pretable / p)
         parse_datetime(pretable)
         cols_add = list(set(pretable.columns) - set(cols))
         pretable_file_name = pretable_file.name
@@ -54,8 +60,12 @@ def get_pretable(pretable_file, cols):
 
 def merge_pretable(pretable, table):
     if pretable is not None:
-        table.set_index("FILE_NAME", inplace=True)
-        pretable.set_index("FILE_NAME", inplace=True)
+        if "PATH" in pretable.columns:
+            table.set_index(["PATH", "FILE_NAME"], inplace=True)
+            pretable.set_index(["PATH", "FILE_NAME"], inplace=True)
+        else:
+            table.set_index("FILE_NAME", inplace=True)
+            pretable.set_index("FILE_NAME", inplace=True)
 
         # Drop entries from pretable with no entry in table
         pretable = pretable[pretable.index.isin(table.index)]
@@ -64,8 +74,6 @@ def merge_pretable(pretable, table):
         cols_drop = ["PATH", "DATE_TIME"]
         for c in list(set(cols_drop) & set(pretable.columns)):
             pretable.drop(columns=c, inplace=True)
-        if "PATH" in pretable.columns:
-            pretable.drop(columns=["PATH"], inplace=True)
 
         table.loc[
             pretable.index,

@@ -11,11 +11,11 @@ class TimelineViewer():
     def __init__(self, datatable_initial, timeline_view):
         self.datatable = datatable_initial
         self.table_type = datatable_initial.table_type
-        if self.table_type.name == "ALBUM":
+        if self.table_type.name in ["ALBUM", "BIOGRAPHY_SECTION"]:
             self.time_column = "DATE_FROM"
         else:  # MESSAGE, NOTE
             self.time_column = "DATE_TIME"
-        if self.table_type.name == "NOTE":
+        if self.table_type.name == ["NOTE", "BIOGRAPHY_SECTION"]:
             self.load_media = False
         else:
             self.load_media = True
