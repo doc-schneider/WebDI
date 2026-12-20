@@ -1,5 +1,5 @@
 import dash
-from dash import html, Input, Output, callback, ctx
+from dash import html, Input, Output, callback, ctx, dcc, State
 from flask import session
 
 from DataStructures.TableTypes import TableType
@@ -27,8 +27,15 @@ def layout():
                 [
                     html.Button('zurück', id='back', n_clicks=0, style=button_style),
                     html.Button('weiter', id='next', n_clicks=0, style=button_style),
+                    html.Button("automatisch", id="btn-content-auto", style=button_style)
                 ],
                 style={'display': 'flex', 'justify-content': 'center', "gap": "25px"}
+            ),
+            dcc.Interval(
+                id="content-interval",
+                interval=5000,
+                n_intervals=0,
+                disabled=True
             ),
             html.Br(),
             html.Div(id="content")
@@ -58,10 +65,14 @@ def basic_box(boxes_dct):
 
 @callback(
     Output('content', 'children'),
+    Output("content-interval", "disabled"),
     Input('next', "n_clicks"),
     Input('back', "n_clicks"),
+    Input("btn-content-auto", "n_clicks"),
+    Input("content-interval", "n_intervals"),
+    State("content-interval", "disabled"),
 )
-def select_content(b1, b2):
+def select_content(b1, b2, b3, i1, interval_disabled):
     table_type = TableType[session["content_content"]]
     data_table = config.table[table_type]["data_table"]
 
@@ -79,10 +90,15 @@ def select_content(b1, b2):
         data_table_additional
     )
 
+    interval_disabled_out = interval_disabled
     if ctx.triggered_id == "next":
         ContentView.later()
     elif ctx.triggered_id == "back":
         ContentView.earlier()
+    elif ctx.triggered_id == "content-interval":
+        ContentView.later()
+    elif ctx.triggered_id == "btn-content-auto":
+        interval_disabled_out = not interval_disabled
     else:
         pass  # None. Initial or refresh
     session["content_view"]["IX_show"] = ContentView.ix_show
@@ -109,4 +125,4 @@ def select_content(b1, b2):
             )
         ]
     else:
-        return basic_box(boxes_dct)
+        return basic_box(boxes_dct), interval_disabled_out

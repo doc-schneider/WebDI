@@ -16,7 +16,7 @@ initialize_MySQL()
 
 # Upload photo album
 #
-ID_ALBUM = 311
+ID_ALBUM = 314
 #
 # Get meta table from Database
 # config.environment_storage = "LOCAL"

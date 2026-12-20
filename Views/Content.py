@@ -22,8 +22,8 @@ class ContentViewer():
             self.n_items = self.datatable_pre.table.shape[0]
             self.ix_show = content_session['content_view']["IX_show"]
         elif self.table_type.name == "PHOTO":
-            self.ID = content_session['content_view'][self.primary_key]
             self.datatable_pre = ViewFactory.filter_table(datatable, content_session)
+            self.datatable_pre.sort("DATE_TIME")  # TODO Shoudl use routines from Album
             self.n_items = self.datatable_pre.table.shape[0]
             self.ix_show = content_session['content_view']["IX_show"]
         else:

@@ -39,6 +39,7 @@ def click_box(n_clicks_list_home, n_clicks_list_album, n_clicks_list_timeline, n
     elif any(c is not None for c in n_clicks_list_album):
         ix = ctx.triggered_id["index"]
         AlbumView = init_Album(session['ALBUM'], session["album_content"], session["album_view"])
+        print(AlbumView.datatable_show.table)
         primary_key = table_definitions[TableType[session["album_content"]]]["PrimaryKey"]
         ID = AlbumView.datatable_show.table.loc[ix, primary_key]
         session["content_content"] = session["album_content"]

@@ -34,17 +34,17 @@ owner = "Stefan|Konstanze"  # "Stefan"  "Stefan|Konstanze"
 # Raw photo table
 album_name = "Wochenende"
 chapters = [
-    "Weihnachtsschmuck & Scrabble",
+    "Zurheide & Internet-Probleme",
 ]
 chapters_path = [
-    (Path("Y:/2026/2026_12_05_Wochenende"),),
+    (Path("Y:/2026/2026_12_12_Wochenende"),),
 ]
 photo_table = PhotoFactory().table_from_folder(
     TableType.PHOTO,
     chapters_path,
     album_name,
     chapters,
-    pretable_file=Path("Y:/2026/2026_12_05_Wochenende/PreDokumentliste.csv")
+    pretable_file=Path("Y:/2026/2026_12_12_Wochenende/PreDokumentliste.csv")
 )
 # Path("Y:/2016/2016_11_Australien/Australien_Auswahl/PreDokumentliste.csv")
 # exif_key_time="DateTimeOriginal",
