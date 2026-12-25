@@ -32,19 +32,19 @@ if flag_add_photos:
 owner = "Stefan|Konstanze"  # "Stefan"  "Stefan|Konstanze"
 
 # Raw photo table
-album_name = "Wochenende"
+album_name = "Uhlenbruck"
 chapters = [
-    "Zurheide & Internet-Probleme",
+    "Jährliches Treffen",
 ]
 chapters_path = [
-    (Path("Y:/2026/2026_12_12_Wochenende"),),
+    (Path("Y:/2026/2026_12_18_Uhlenbruck"),),
 ]
 photo_table = PhotoFactory().table_from_folder(
     TableType.PHOTO,
     chapters_path,
     album_name,
     chapters,
-    pretable_file=Path("Y:/2026/2026_12_12_Wochenende/PreDokumentliste.csv")
+    pretable_file=Path("Y:/2026/2026_12_18_Uhlenbruck/PreDokumentliste.csv")
 )
 # Path("Y:/2016/2016_11_Australien/Australien_Auswahl/PreDokumentliste.csv")
 # exif_key_time="DateTimeOriginal",

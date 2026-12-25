@@ -19,6 +19,18 @@ class ViewFactory:
     @staticmethod
     def filter_table(datatable, session):
         table_type = datatable.table_type
+        # User filtering
+        if session["user"] in config.users_permissions.keys():
+            if table_type.name in config.users_permissions[session["user"]]["table_types"]:
+                # ok
+                pass
+            else:
+                # Not allowed -> Empty table
+                datatable.table = datatable.table.drop(datatable.table.index)
+        else:
+            # No restrictions
+            pass
+        # Content filtering
         if "ParentTableType" in table_definitions[table_type]:
             parent_table_type = table_definitions[table_type]["ParentTableType"]
             datatable = datatable.filter(session[parent_table_type.name])

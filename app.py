@@ -27,6 +27,8 @@ if config.environment_app == "LOCAL":
     load_dotenv()
     with open("resources/auth_hash.json", "r") as f:
         VALID_USERNAME_PASSWORD_PAIRS = json.load(f)
+    with open("resources/users.json", "r") as f:
+        config.users_permissions = json.load(f)
 elif config.environment_app == "AZURE":
         VALID_USERNAME_PASSWORD_PAIRS = json.loads(os.environ["USERS_JSON"])
 

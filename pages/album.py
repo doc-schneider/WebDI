@@ -87,10 +87,19 @@ def update_album(AlbumView):
     ], slider_max, slider_value, slider_marks
 
 def init_Album(album, album_content, album_view):
-    return AlbumViewer(
+    data_table = ViewFactory.filter_table(
         config.table[TableType[album_content]]["data_table"],
+        session
+    )
+    return AlbumViewer(
+        data_table,
         album,
         album_view
     )
+    # return AlbumViewer(
+    #     config.table[TableType[album_content]]["data_table"],
+    #     album,
+    #     album_view
+    # )
 
 
